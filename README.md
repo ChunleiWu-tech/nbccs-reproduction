@@ -16,7 +16,7 @@ python Code/note7.py
 python Code/postprocess_summary.py
 ```
 
-The checks compare Figure 2 regional shares and printed labels with the English province-level tables, confirm each stage subtotal in manuscript Table 1 by pathway, and verify the geographic allocation and cumulative mitigation accounting.
+The checks reconcile Figure 2 regional shares with the English province-level tables, preserve the submitted artwork's printed labels, and report their differences from calculated shares in percentage points. They also confirm each stage subtotal in manuscript Table 1 by pathway and verify the geographic allocation and cumulative mitigation accounting.
 
 | Analysis | Entry point |
 | --- | --- |

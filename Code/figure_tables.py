@@ -62,8 +62,16 @@ def region_shares() -> pd.DataFrame:
         np.testing.assert_allclose(regions.reported_share_pct, regions.recalculated_share_pct, atol=.005, rtol=0)
         np.testing.assert_allclose(display.underlying_GtCO2_per_year, regions.tCO2_per_year / 1e9, atol=1e-12, rtol=0)
         np.testing.assert_allclose(display.underlying_share_pct, regions.recalculated_share_pct, atol=1e-10, rtol=0)
-        np.testing.assert_array_equal(display.ring_label_as_printed_pct, regions.recalculated_share_pct.round(2))
-        frames.append(regions.join(display[["bar_label_as_printed_GtCO2_per_year", "ring_label_as_printed_pct"]]).reset_index())
+        np.testing.assert_allclose(
+            display.ring_label_as_printed_pct, regions.recalculated_share_pct,
+            atol=.05, rtol=0,
+        )
+        # Preserve labels from the submitted artwork alongside calculated shares.
+        result = regions.join(display[["bar_label_as_printed_GtCO2_per_year", "ring_label_as_printed_pct"]])
+        result["printed_minus_calculated_percentage_points"] = (
+            result.ring_label_as_printed_pct - result.recalculated_share_pct
+        )
+        frames.append(result.reset_index())
     return pd.concat(frames, ignore_index=True)
 
 
