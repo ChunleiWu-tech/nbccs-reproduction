@@ -55,7 +55,7 @@ def workbook(destination: Path) -> None:
             ("No data", "A blank raster entry or an omitted row-column pair denotes a masked cell. Zero is a valid stored value."),
             ("Map units", "t CO2 yr^-1 per grid cell. The 1 km projected energy-crop grid has a nominal cell area of 1 km²."),
             ("Panel a versus c–g", "Individual feedstock and total rasters are independently preserved as deposited; use panel a for the combined value."),
-            ("Panels b and i", "The printed percentage columns match the final PDF labels."),
+            ("Panels b and i", "Calculated shares use the reconciled provincial totals. Panel i ring labels show one decimal without a percent sign in the artwork."),
             ("Provincial data", "Provincial sheets provide the 31 province-level model summaries behind the manuscript regional analysis."),
             ("Source archive", "Versioned Zenodo record https://doi.org/10.5281/zenodo.18210514. The two grid sheets reproduce the deposited GeoTIFF cell values."),
         ]
