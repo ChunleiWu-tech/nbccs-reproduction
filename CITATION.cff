@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite the associated manuscript and this code release."
+title: "NBCCS manuscript analysis and reproduction code"
+type: software
+authors:
+  - family-names: Wu
+    given-names: Chunlei
+  - family-names: Chen
+    given-names: Shu
+  - family-names: Yan
+    given-names: Chenyu
+  - family-names: Ma
+    given-names: Xinghao
+  - family-names: Wang
+    given-names: Yun
+  - family-names: Guan
+    given-names: Dabo
+  - family-names: Wang
+    given-names: Zhe
+date-released: 2026-11-28
+version: "2026-11-28"

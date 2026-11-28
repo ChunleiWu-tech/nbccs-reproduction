@@ -1,0 +1,76 @@
+{
+  "spatial_screening": {
+    "landuse_raster": "工程文件 gis/绘图/全部/统计表4-单位成本绘图/data/9.22土地使用类型数据/2023_resampled.tif",
+    "landuse_source": "project 2023 1-km land-use raster; two-digit subclass leading digit used for top-level class",
+    "ecological_sensitive_layer": "Inputs/Spatial_provenance/生态功能服务区-自然地域.shp",
+    "protected_area_layer": "Inputs/Nature_reserves/protected_areas_china.shp",
+    "excluded_unutilized_subclasses": [
+      64,
+      66,
+      67
+    ],
+    "local_candidate_subclasses": [
+      61,
+      62,
+      63,
+      65
+    ],
+    "protected_area_source": "Zenodo record 14875797; List and Vector Boundaries of Nature Reserves in China; WGS84 polygon boundaries; 1,028 connected natural-reserve features after local extraction.",
+    "ecological_sensitive_source": "Project-supplied ecological-function-zone polygon with 1,456 connected features; only TYPECODE 4 (biodiversity) and 5 (flood-regulation/water-related) are used as a high-priority sensitivity proxy. This is not the statutory national ecological-conservation-redline boundary.",
+    "connected_layer_counts": {
+      "ecological_function_zone_features": 1456,
+      "natural_reserve_features": 1028
+    },
+    "screening_unit": "all-touched 1km cell exclusion; full cell inside country; occupied inscribed circular envelope",
+    "land_fraction_capacity": {
+      "cropland": 0.2,
+      "forest": 0.4,
+      "grassland_and_selected_unused": 1.0
+    },
+    "destination_indeterminate_head_policy": "exclude; source inventory transported to separately screened candidates",
+    "land_rights_or_parcel_approval_inferred": false
+  },
+  "groundwater_integration": {
+    "dataset_title": "Underground well water level observation grid dataset from 2005 to 2022",
+    "source_doi": "10.11888/Terre.tpdc.301342",
+    "figshare_doi": "10.6084/m9.figshare.27160197.v1",
+    "metadata_url": "https://api.figshare.com/v2/articles/27160197",
+    "archive_url": "https://ndownloader.figshare.com/files/49586979",
+    "archive_name": "GWs_cn_1km.zip",
+    "archive_size_bytes": 9147684284,
+    "archive_md5": "315199e497fec3346483854a04246c24",
+    "monthly_raster_dir": null,
+    "archive_path": null,
+    "clearance_raster": null,
+    "dem_raster": "dem_1km_clip.zip",
+    "pit_bottom_table": null,
+    "minimum_vertical_clearance_m": 1.0,
+    "uncertainty_policy": "route unknown when DEM or annual groundwater is nodata; use maximum annual mean plus 5 m conservative buffer; final site survey required",
+    "interpretation": "continuous groundwater level is not clearance; compare common-datum groundwater elevation to pit-bottom elevation plus project threshold; missing inputs remain unknown",
+    "required_for_clearance": [
+      "annual groundwater elevation rasters, 2005-2022",
+      "common-datum DEM",
+      "pit depth/bottom elevation; current model uses the existing 5 m burial depth",
+      "minimum 1 m vertical separation plus 5 m uncertainty buffer",
+      "final survey and local hydrogeological review"
+    ],
+    "annual_raster_dir": "地下水年度",
+    "dem_archive_member": "dem_1km_clip/dem_1km_clip.tif",
+    "pit_depth_m": 5.0,
+    "uncertainty_buffer_m": 5.0,
+    "groundwater_statistic": "maximum annual mean groundwater elevation across 2005-2022",
+    "groundwater_value_interpretation": "Regional well-head elevation, including shallow and confined wells; cannot validate a local water table. Head above DEM or missing is indeterminate for direct depth inference. Compatible pairs only support conditional screening.",
+    "primary_vertical_datum": "Source article states 1985 National Vertical Datum after harmonization; DEM vertical datum independently unconfirmed",
+    "production_review_script": "review_hydrological_inputs.py must be run after rebuilding sampled inputs"
+  },
+  "figure_mapping_sources": {
+    "county_boundary": "工程文件 gis/绘图/全部/统计表4-单位成本绘图/data/行政矢量数据/县面_无台湾.shp",
+    "national_boundary": "工程文件 gis/绘图/全部/统计表3/init_data/矢量数据/国界.shp",
+    "nine_dash_line": "工程文件 gis/绘图/全部/统计表4-单位成本绘图/data/行政矢量数据/九段线.shp",
+    "baseline_potential_raster": "工程文件 gis/绘图/全部/统计表4-单位成本绘图/data/10.1数据/mean_co2_TOTAL.tif",
+    "mapping_crs": "EPSG:4326",
+    "lineage_note": "Map frame and nine-dash line follow the manuscript-linked GIS plotting source; the raster is the original mean total potential layer and is only scaled by the package-wide retention/counterfactual factor for the baseline panel.",
+    "taiwan_boundary": "工程文件 gis/绘图/全部/统计表4-单位成本绘图/data/行政矢量数据/台湾.shp",
+    "taiwan_data_status": "geometry only; no quantitative county/model data; show as no data and exclude from totals"
+  }
+}
