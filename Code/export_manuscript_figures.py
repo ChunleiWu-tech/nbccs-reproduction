@@ -45,15 +45,17 @@ def extract(manuscript: Path) -> dict[int, bytes]:
     return images
 
 
-def export(manuscript: Path, output: Path, copy_vector: Path | None) -> None:
+def export(manuscript: Path, output: Path, copy_vector: Path | None, figure2_vector: Path | None = None) -> None:
     output.mkdir(parents=True, exist_ok=True)
+    vectors = {2: figure2_vector, 6: copy_vector}
     for number, image in extract(manuscript).items():
         target = output / f"Figure_{number}.pdf"
-        if number == 6 and copy_vector is not None:
-            vector_pdf = copy_vector.read_bytes()
+        original = vectors.get(number)
+        if original is not None:
+            vector_pdf = original.read_bytes()
             with pymupdf.open(stream=vector_pdf, filetype="pdf") as candidate:
                 if len(candidate) != 1:
-                    raise ValueError("The Figure 6 vector export must be a one-page PDF.")
+                    raise ValueError(f"The Figure {number} vector export must be a one-page PDF.")
             target.write_bytes(vector_pdf)
             continue
         pixels = pymupdf.Pixmap(image)
@@ -69,6 +71,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manuscript", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--figure2-vector", type=Path, help="Optional verified Figure 2 vector export")
     parser.add_argument("--figure6-vector", type=Path, help="Optional verified original vector export")
     args = parser.parse_args()
-    export(args.manuscript, args.output, args.figure6_vector)
+    export(args.manuscript, args.output, args.figure6_vector, args.figure2_vector)

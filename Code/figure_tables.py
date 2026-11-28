@@ -44,12 +44,26 @@ def land_depth(county: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 def region_shares() -> pd.DataFrame:
     frames = []
-    for filename, source in [("Figure2b_regions.csv", "Residue"), ("Figure2i_regions.csv", "Energy crops")]:
-        regions = pd.read_csv(DATA / filename)
+    for panel, source, province_filename, quantity in [
+        ("2b", "Residue", "Figure2_residue_province_EN.csv", "total_tCO2_per_year"),
+        ("2i", "Energy crops", "Figure2_energy_crop_province_EN.csv", "tCO2_per_year"),
+    ]:
+        regions = pd.read_csv(DATA / f"Figure{panel}_regions.csv").set_index("region", verify_integrity=True)
+        provinces = pd.read_csv(DATA / province_filename).set_index("province", verify_integrity=True)
+        assert len(regions) == 6 and len(provinces) == 31
+        assert set(provinces.region) == set(regions.index)
+        np.testing.assert_allclose(provinces.groupby("region")[quantity].sum().reindex(regions.index),
+                                   regions.tCO2_per_year, atol=.01, rtol=1e-12)
+        display = pd.read_csv(DATA / f"Figure{panel}_plot.csv").set_index("region", verify_integrity=True)
+        assert set(display.index) == set(regions.index)
+        display = display.reindex(regions.index)
         regions.insert(0, "resource", source)
         regions["recalculated_share_pct"] = 100 * regions.tCO2_per_year / regions.tCO2_per_year.sum()
-        np.testing.assert_allclose(regions.reported_share_pct, regions.recalculated_share_pct, atol=.005)
-        frames.append(regions)
+        np.testing.assert_allclose(regions.reported_share_pct, regions.recalculated_share_pct, atol=.005, rtol=0)
+        np.testing.assert_allclose(display.underlying_GtCO2_per_year, regions.tCO2_per_year / 1e9, atol=1e-12, rtol=0)
+        np.testing.assert_allclose(display.underlying_share_pct, regions.recalculated_share_pct, atol=1e-10, rtol=0)
+        np.testing.assert_array_equal(display.ring_label_as_printed_pct, regions.recalculated_share_pct.round(2))
+        frames.append(regions.join(display[["bar_label_as_printed_GtCO2_per_year", "ring_label_as_printed_pct"]]).reset_index())
     return pd.concat(frames, ignore_index=True)
 
 
@@ -99,9 +113,19 @@ def rebuild(out: Path) -> None:
     bars = pd.read_csv(DATA / "Figure3b_stage_bars.csv")
     stage_cols = ["Capture & compression", "Transport", "Storage", "Revenue / benefit"]
     np.testing.assert_allclose(bars[stage_cols].sum(axis=1), bars["Net total"], atol=1e-10)
-    manuscript = pd.read_csv(DATA / "Table1_main_manuscript.csv")
-    manuscript_costs = manuscript.sort_values("Net cost")["Net cost"].to_numpy()
-    np.testing.assert_array_equal(np.sort(bars["Net total"].round(2).to_numpy()), manuscript_costs)
+    manuscript = pd.read_csv(DATA / "Table1_main_manuscript.csv").set_index("Pathway", verify_integrity=True)
+    pathway_map = {
+        "NBCCS lowest-cost case": "NBCCS Low-cost", "NBCCS mid-cost case": "NBCCSMedian-cost",
+        "NBCCS highest-cost case": "NBCCSHigh-cost", "CCS": "Coal-fired CCS", "BECCS": "BECCS", "BBCCS": "BBCCS",
+    }
+    bars["Pathway"] = bars["Technology/scenario"].map(pathway_map)
+    bars = bars.set_index("Pathway", verify_integrity=True)
+    assert set(bars.index) == set(manuscript.index)
+    column_map = dict(zip([*stage_cols, "Net total"], [
+        "Capture/compression subtotal", "Transport subtotal", "Storage subtotal", "Revenue subtotal", "Net cost",
+    ]))
+    for model_column, manuscript_column in column_map.items():
+        np.testing.assert_array_equal(bars[model_column].reindex(manuscript.index).round(2), manuscript[manuscript_column])
     county = pd.read_csv(DATA / "Figure4a_cost_observations.csv")
     cost_county = quantiles(county, list(county.columns))
     assert cost_county.loc[cost_county.series == "overall", "n"].item() == 2726

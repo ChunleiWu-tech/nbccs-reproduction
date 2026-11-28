@@ -60,7 +60,9 @@ def monte_carlo(seed: int, draws: int = 10_000) -> pd.DataFrame:
 
 def electricity(simulations: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Eqs. S27–S28 with the original unrounded simulation means and source prices."""
-    reference = pd.read_csv(DATA / "electricity_milestones.csv").set_index("year")
+    reference = pd.read_csv(DATA / "electricity_milestones.csv").set_index("year", verify_integrity=True)
+    if not reference.index.is_monotonic_increasing or reference.index[0] > YEARS[0] or reference.index[-1] < YEARS[-1]:
+        raise ValueError("Electricity milestones must be ordered and bracket all modeled years.")
     mix = reference.reindex(reference.index.union(YEARS)).interpolate(method="index").loc[YEARS] / 10
     supply = mix.drop(columns="total")
     np.testing.assert_allclose(supply.sum(axis=1), mix.total, atol=1e-10, rtol=0)
@@ -80,6 +82,8 @@ def electricity(simulations: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, 
         "year", "assumed_eligible_fraction", "aggregate_TWh", "substitution_TWh",
         "offset_assigned_MtCO2", "saving_billion_USD",
     ])
+    if ((substitution.substitution_TWh < 0) | (substitution.offset_assigned_MtCO2 > 690 + 1e-9)).any():
+        raise ValueError("Electricity substitution exceeds the modeled carbon allocation.")
     upper = substitution.query("assumed_eligible_fraction == 1").set_index("year")
     after = supply.copy()
     after["coal"] += upper.substitution_TWh
@@ -103,6 +107,8 @@ def electricity(simulations: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, 
 def mitigation() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Eqs. S29–S30. Retention and operating CO2e cases retain their own units."""
     milestones = pd.read_csv(DATA / "mitigation_milestones.csv")
+    if not (milestones.year.diff().dropna() > 0).all() or milestones.year.iloc[0] > YEARS[0] or milestones.year.iloc[-1] < YEARS[-1]:
+        raise ValueError("Mitigation milestones must be ordered and bracket all modeled years.")
     demands = np.interp(YEARS, milestones.year, milestones.demand_Gt_CO2_per_year)
     details, windows = [], []
     cases = [("Central", .69, True), ("No carry-forward", .69, False), ("Lower", .59, True),
@@ -126,6 +132,9 @@ def mitigation() -> tuple[pd.DataFrame, pd.DataFrame]:
         "case", "year", "demand_Gt", "supply_Gt", "opening_balance_Gt", "allocated_Gt",
         "residual_Gt", "closing_balance_Gt", "unused_expired_Gt",
     ])
+    np.testing.assert_allclose(annual.allocated_Gt + annual.residual_Gt, annual.demand_Gt, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(annual.allocated_Gt + annual.closing_balance_Gt + annual.unused_expired_Gt,
+                               annual.opening_balance_Gt + annual.supply_Gt, rtol=0, atol=1e-12)
     summary = pd.DataFrame(windows, columns=[
         "case", "annual_supply_Gt", "carry_forward", "first_residual_year",
         "window_years", "balance_before_first_residual_Gt", "first_residual_Gt",

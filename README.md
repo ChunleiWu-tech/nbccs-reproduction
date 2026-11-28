@@ -8,12 +8,21 @@ Computational methods for *Nature-based carbon capture and storage for cost-effe
 python -m pip install -r requirements.txt
 ```
 
-The study data and associated metadata accompany the journal submission. Place the figure-table inputs in `Data/` and unpack the prepared spatial model data at the repository root before running the corresponding routines. The manuscript and submission data are distributed through the journal submission.
+The study inputs accompany the journal submission in `NBCCS_Model_Data_20261128.zip`. Extract it at the repository root. The archive supplies `Data/`, `Inputs/`, `Results/` and `Sensitivity/Inputs/`. Use a working copy for the full spatial solver because it overwrites result files.
+
+```bash
+python Code/figure_tables.py
+python Code/note7.py
+python Code/postprocess_summary.py
+```
+
+The checks compare Figure 2 regional shares and printed labels with the English province-level tables, confirm each stage subtotal in manuscript Table 1 by pathway, and verify the geographic allocation and cumulative mitigation accounting.
 
 | Analysis | Entry point |
 | --- | --- |
 | National resource and engineering cost, by pathway | `Original_models/` |
 | Main figure statistics and county land calculations | `python Code/figure_tables.py` |
+| English workbook for Figure 2 | `python Code/export_figure2_grid.py Figure_2_Source_Data.xlsx` |
 | Electricity substitution and cumulative mitigation | `python Code/note7.py` |
 | Spatial allocation and verification | `python Code/solve_spatial_low_case.py`, then `python Code/verify_spatial_results.py` |
 | Spatial figures | `python Code/make_canopy_figures.py` |
